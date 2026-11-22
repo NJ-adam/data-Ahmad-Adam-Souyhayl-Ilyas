@@ -1,0 +1,18 @@
+=== Task 3: InService units in Physics Laboratory ===
+Serial: MIC-001 | Model: ZZ2
+Serial: MIC-002 | Model: ZZ2
+Serial: THM-001 | Model: 1524Thermo
+Serial: THM-002 | Model: 1524Thermo
+Serial: THM-003 | Model: 1524Thermo
+
+=== Task 4: LOW stock ===
+Lab: Nanomaterials Lab | Consumable: Thermal Paste Pro | On hand: 30.00 | Threshold: 30.00
+Lab: Physics Laboratory | Consumable: Liquid Nitrogen | On hand: 80.00 | Threshold: 100.00
+
+=== Task 5: RestockLab(1, 1, 15) ===
+Returned newQuantity: 210.00
+
+=== Task 6: certification trigger ===
+Insert rejected: Reservation rejected: requester is missing a required or valid certification for this equipment model.
+
+Done.

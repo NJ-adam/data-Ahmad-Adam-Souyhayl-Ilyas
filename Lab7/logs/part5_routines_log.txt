@@ -1,0 +1,163 @@
+--------------
+-- Lab 7 - Part 5: stored routines (tasks 1 and 2)
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Run after 0_baseline.sql, 2_views.sql and 4_triggers.sql
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+USE lab6
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Task 1: availableUnits(mId) = number of InService units of model mId
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+DROP FUNCTION IF EXISTS availableUnits
+--------------
+
+Query OK, 0 rows affected, 1 warning (0.000 sec)
+
+--------------
+CREATE FUNCTION availableUnits(mId INT)
+RETURNS INT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    DECLARE u_count INT;
+    SELECT COUNT(*) INTO u_count
+    FROM EquipmentUnit
+    WHERE modelId = mId AND status = 'InService';
+    RETURN u_count;
+END
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Demo: every model with its number of available units
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT commercialName, availableUnits(modelId) AS availableUnits
+FROM EquipmentModel
+--------------
+
++---------------------+----------------+
+| commercialName      | availableUnits |
++---------------------+----------------+
+| ZZ2                 |              2 |
+| 1524Thermo          |              3 |
+| NVIDIA Radeon 2200k |              1 |
+| LOGI BX             |              0 |
++---------------------+----------------+
+4 rows in set (0.000 sec)
+
+--------------
+-- Task 2: RestockLab(labId, consId, qty, OUT newQuantity)
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+DROP PROCEDURE IF EXISTS RestockLab
+--------------
+
+Query OK, 0 rows affected, 1 warning (0.000 sec)
+
+--------------
+CREATE PROCEDURE RestockLab(
+    IN p_labId INT,
+    IN p_consId INT,
+    IN p_qty DECIMAL(12,2),
+    OUT newQuantity DECIMAL(12,2)
+)
+MODIFIES SQL DATA
+BEGIN
+    DECLARE s_count INT;
+
+    IF p_qty <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Quantity must be strictly positive.';
+    END IF;
+
+    SELECT COUNT(*) INTO s_count
+    FROM Stocks
+    WHERE labId = p_labId AND consId = p_consId;
+
+    IF s_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Stock occurrence does not exist.';
+    END IF;
+
+    UPDATE Stocks
+    SET quantityOnHand = quantityOnHand + p_qty,
+        lastRestockDate = CURDATE()
+    WHERE labId = p_labId AND consId = p_consId;
+
+    SELECT quantityOnHand INTO newQuantity
+    FROM Stocks
+    WHERE labId = p_labId AND consId = p_consId;
+END
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Demo 1: valid call (lab 1, consumable 1)
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CALL RestockLab(1, 1, 20.00, @new_qty)
+--------------
+
+Query OK, 1 row affected (0.000 sec)
+
+--------------
+SELECT @new_qty AS newQuantity
+--------------
+
++-------------+
+| newQuantity |
++-------------+
+|      180.00 |
++-------------+
+1 row in set (0.000 sec)
+
+--------------
+-- Demo 2: rejected, quantity is not positive
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CALL RestockLab(1, 1, 0.00, @new_qty)
+--------------
+
+ERROR 1644 (45000) at line 72: Quantity must be strictly positive.
+--------------
+-- Demo 3: rejected, lab 2 does not stock consumable 1
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CALL RestockLab(2, 1, 10.00, @new_qty)
+--------------
+
+ERROR 1644 (45000) at line 75: Stock occurrence does not exist.
+Bye

@@ -1,0 +1,300 @@
+--------------
+USE lab6
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Question 1
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CREATE OR REPLACE VIEW UpcomingApprovedReservationsByLab AS
+SELECT
+    l.labId,
+    l.name AS labName,
+    DATE(r.plannedStart) AS reservationDate,
+    COUNT(DISTINCT r.resId) AS approvedReservationCount
+FROM Reservation r
+JOIN Reserves rs
+    ON rs.resId = r.resId
+JOIN EquipmentUnit eu
+    ON eu.serialNo = rs.serialNo
+JOIN Laboratory l
+    ON l.labId = eu.labId
+WHERE r.status = 'Approved'
+  AND r.plannedStart >= CURDATE()
+  AND r.plannedStart < DATE_ADD(CURDATE(), INTERVAL 14 DAY)
+GROUP BY
+    l.labId,
+    l.name,
+    DATE(r.plannedStart)
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+SELECT *
+FROM UpcomingApprovedReservationsByLab
+ORDER BY reservationDate, labId
+--------------
+
++-------+--------------------+-----------------+--------------------------+
+| labId | labName            | reservationDate | approvedReservationCount |
++-------+--------------------+-----------------+--------------------------+
+|     1 | Physics Laboratory | 2026-11-24      |                        2 |
+|     2 | Data Systems Lab   | 2026-11-24      |                        1 |
+|     1 | Physics Laboratory | 2026-12-01      |                        1 |
++-------+--------------------+-----------------+--------------------------+
+3 rows in set (0.000 sec)
+
+--------------
+-- It encapsulates the number of upcoming approved reservations for each lab and date over the next 14 days,
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- it's useful to look up what labs are already reserved in the next 14 days.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Question 2
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CREATE OR REPLACE VIEW EquipmentInventoryByLab AS
+SELECT
+    l.labId,
+    l.name AS labName,
+    em.modelId,
+    em.commercialName,
+    em.category,
+    COUNT(*) AS totalUnits,
+    SUM(CASE WHEN eu.status = 'InService' THEN 1 ELSE 0 END) AS inServiceUnits,
+    SUM(CASE WHEN eu.status = 'UnderMaintenance' THEN 1 ELSE 0 END) AS underMaintenanceUnits
+FROM EquipmentUnit eu
+JOIN Laboratory l
+    ON l.labId = eu.labId
+JOIN EquipmentModel em
+    ON em.modelId = eu.modelId
+GROUP BY
+    l.labId,
+    l.name,
+    em.modelId,
+    em.commercialName,
+    em.category
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+SELECT *
+FROM EquipmentInventoryByLab
+WHERE underMaintenanceUnits > 0
+ORDER BY labId, modelId
+--------------
+
++-------+-------------------+---------+----------------+--------------------+------------+----------------+-----------------------+
+| labId | labName           | modelId | commercialName | category           | totalUnits | inServiceUnits | underMaintenanceUnits |
++-------+-------------------+---------+----------------+--------------------+------------+----------------+-----------------------+
+|     3 | Nanomaterials Lab |       1 | ZZ2            | Optical Microscope |          1 |              0 |                     1 |
++-------+-------------------+---------+----------------+--------------------+------------+----------------+-----------------------+
+1 row in set (0.000 sec)
+
+--------------
+-- It encapsulates the equipment inventory of each lab by model, with the number of units in service and under maintenance.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- It's useful to look up what is available or under maintenance (modelId) and where (labId).
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Question 3
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CREATE OR REPLACE VIEW PersonReservationSummary AS
+SELECT
+    p.pid,
+    p.firstName,
+    p.lastName,
+    COUNT(r.resId) AS totalReservations,
+    SUM(CASE WHEN r.status = 'Approved' THEN 1 ELSE 0 END) AS approvedReservations,
+    SUM(CASE WHEN r.status = 'Pending' THEN 1 ELSE 0 END) AS pendingReservations,
+    SUM(CASE WHEN r.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelledReservations
+FROM Person p
+LEFT JOIN Reservation r
+    ON r.madeByPid = p.pid
+GROUP BY
+    p.pid,
+    p.firstName,
+    p.lastName
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT pid, firstName, lastName, totalReservations, approvedReservations, pendingReservations, cancelledReservations
+FROM PersonReservationSummary
+ORDER BY pid
+--------------
+
++-----+--------------+-----------+-------------------+----------------------+---------------------+-----------------------+
+| pid | firstName    | lastName  | totalReservations | approvedReservations | pendingReservations | cancelledReservations |
++-----+--------------+-----------+-------------------+----------------------+---------------------+-----------------------+
+|   1 | Ahmad        | Khriss    |                 0 |                    0 |                   0 |                     0 |
+|   2 | Karima       | Echihabi  |                 0 |                    0 |                   0 |                     0 |
+|   3 | Youssef      | Ouazanni  |                 4 |                    1 |                   2 |                     0 |
+|   4 | Ilyas        | Mouhri    |                 0 |                    0 |                   0 |                     0 |
+|   5 | Souhayl      | Moujahid  |                 0 |                    0 |                   0 |                     0 |
+|   6 | Mohamed      | Jbari     |                 1 |                    0 |                   0 |                     0 |
+|   7 | Anouar       | Derouich  |                 0 |                    0 |                   0 |                     0 |
+|   8 | Adam         | Naji      |                 4 |                    3 |                   0 |                     1 |
+|   9 | Riyad        | Habibi    |                 4 |                    2 |                   1 |                     1 |
+|  10 | Chems Eddine | Deghmaoui |                 0 |                    0 |                   0 |                     0 |
+|  11 | Zakaria      | Ismaili   |                 0 |                    0 |                   0 |                     0 |
++-----+--------------+-----------+-------------------+----------------------+---------------------+-----------------------+
+11 rows in set (0.000 sec)
+
+--------------
+-- It encapsulates the number of reservations made by each person (total, approved, pending, cancelled), including people with none.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- It's useful to check what each person (pid) reserved, whether approved, pending or cancelled.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Question 4
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CREATE OR REPLACE VIEW ProjectReservationSummary AS
+SELECT
+    rp.code AS projectCode,
+    rp.title AS projectTitle,
+    rp.status AS projectStatus,
+    COUNT(r.resId) AS totalReservations,
+    SUM(CASE WHEN r.status = 'Approved' THEN 1 ELSE 0 END) AS approvedReservations,
+    MIN(CASE
+        WHEN r.status = 'Approved' AND r.plannedStart >= NOW()
+        THEN r.plannedStart
+    END) AS nextApprovedReservationStart
+FROM ResearchProject rp
+LEFT JOIN Reservation r
+    ON r.projectCode = rp.code
+GROUP BY
+    rp.code,
+    rp.title,
+    rp.status
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT *
+FROM ProjectReservationSummary
+ORDER BY projectCode
+--------------
+
++-------------+------------------------------+---------------+-------------------+----------------------+------------------------------+
+| projectCode | projectTitle                 | projectStatus | totalReservations | approvedReservations | nextApprovedReservationStart |
++-------------+------------------------------+---------------+-------------------+----------------------+------------------------------+
+| PRJ-AI      | Vector Search in RDBMS       | Active        |                 3 |                    3 | 2026-11-24 10:00:00          |
+| PRJ-OPT     | Quantum Optics and whatever  | Active        |                 9 |                    3 | 2026-11-24 09:00:00          |
+| PRJ-THERM   | Thermal matrices             | Cancelled     |                 1 |                    0 | NULL                         |
+| PRJ-ZERO    | Extermination Of CS Students | Active        |                 0 |                    0 | NULL                         |
++-------------+------------------------------+---------------+-------------------+----------------------+------------------------------+
+4 rows in set, 4 warnings (0.000 sec)
+
+--------------
+-- It encapsulates the reservation activity of every project: total and approved reservations and the date of its next approved one.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- It's useful to check which projects have reservations coming up and which have none.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- Question 5
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CREATE OR REPLACE VIEW LaboratoryStockSummary AS
+SELECT
+    l.labId,
+    l.name AS labName,
+    c.consId,
+    c.name AS consumableName,
+    c.unitOfMeasure,
+    s.quantityOnHand,
+    c.reorderThreshold,
+    s.technicalPid,
+    s.monitoringSince,
+    CASE
+        WHEN s.quantityOnHand <= c.reorderThreshold THEN 'LOW'
+        ELSE 'OK'
+    END AS stockLevel
+FROM Stocks s
+JOIN Laboratory l
+    ON l.labId = s.labId
+JOIN Consumable c
+    ON c.consId = s.consId
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT labId, labName, consId, consumableName, quantityOnHand, reorderThreshold, stockLevel
+FROM LaboratoryStockSummary
+WHERE stockLevel = 'LOW'
+ORDER BY labId, consId
+--------------
+
++-------+--------------------+--------+-------------------+----------------+------------------+------------+
+| labId | labName            | consId | consumableName    | quantityOnHand | reorderThreshold | stockLevel |
++-------+--------------------+--------+-------------------+----------------+------------------+------------+
+|     1 | Physics Laboratory |      2 | Liquid Nitrogen   |          80.00 |           100.00 | LOW        |
+|     3 | Nanomaterials Lab  |      4 | Thermal Paste Pro |          30.00 |            30.00 | LOW        |
++-------+--------------------+--------+-------------------+----------------+------------------+------------+
+2 rows in set (0.000 sec)
+
+--------------
+-- It encapsulates the stock data summary of every consumable in every lab, with a LOW/OK stock level.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- It's useful to check low stock flags and restock labs as needed.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+Bye

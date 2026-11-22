@@ -1,0 +1,380 @@
+--------------
+USE lab6
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- domain constraints & rejected statement
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+ALTER TABLE Student
+  ADD CONSTRAINT chk_student_program CHECK (program IN ('BSc', 'BEng', 'MSc', 'PhD'))
+--------------
+
+Query OK, 4 rows affected (0.006 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Student SET program = 'MSc CS' WHERE pid = 8 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 6: Check constraint 'chk_student_program' is violated.
+--------------
+ALTER TABLE Employee
+  ADD CONSTRAINT chk_employee_position CHECK (`position` IN ('dean', 'faculty', 'scientist', 'postdoc', 'secretary', 'accountant', 'technician', 'engineer', 'lab manager'))
+--------------
+
+Query OK, 7 rows affected (0.009 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Employee SET position = 'Full Professor' WHERE pid = 2 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 10: Check constraint 'chk_employee_position' is violated.
+--------------
+ALTER TABLE ResearchProject
+  ADD CONSTRAINT chk_project_status CHECK (status IN ('Proposed', 'Active', 'Suspended', 'Completed', 'Cancelled'))
+--------------
+
+Query OK, 4 rows affected (0.006 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE ResearchProject SET status = 'Finished' WHERE code = 'PRJ-AI' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 14: Check constraint 'chk_project_status' is violated.
+--------------
+ALTER TABLE Participates
+  ADD CONSTRAINT chk_participates_role CHECK (role IN ('PI', 'Co-PI', 'Collaborator'))
+--------------
+
+Query OK, 10 rows affected (0.009 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Participates SET role = 'Resp' WHERE pid = 2 AND projectCode = 'PRJ-AI' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 18: Check constraint 'chk_participates_role' is violated.
+--------------
+ALTER TABLE EquipmentUnit
+  ADD CONSTRAINT chk_equipunit_status CHECK (status IN ('InService', 'UnderMaintenance', 'OutOfService', 'Retired'))
+--------------
+
+Query OK, 7 rows affected (0.011 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE EquipmentUnit SET status = 'Operational' WHERE serialNo = 'MIC-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 22: Check constraint 'chk_equipunit_status' is violated.
+--------------
+ALTER TABLE Reservation
+  ADD CONSTRAINT chk_reservation_status CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Cancelled', 'Completed'))
+--------------
+
+Query OK, 13 rows affected (0.012 sec)
+Records: 13  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Reservation SET status = 'Done' WHERE resId = 1 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 26: Check constraint 'chk_reservation_status' is violated.
+--------------
+ALTER TABLE Maintenance
+  ADD CONSTRAINT chk_maintenance_type CHECK (type IN ('Preventive', 'Corrective'))
+--------------
+
+Query OK, 3 rows affected (0.010 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Maintenance SET type = 'Routine' WHERE serialNo = 'MIC-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 30: Check constraint 'chk_maintenance_type' is violated.
+--------------
+ALTER TABLE Maintenance
+  ADD CONSTRAINT chk_maintenance_outcome CHECK (outcome IN ('Resolved', 'FollowUpRequired'))
+--------------
+
+Query OK, 3 rows affected (0.018 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Maintenance SET outcome = 'Operational' WHERE serialNo = 'MIC-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 34: Check constraint 'chk_maintenance_outcome' is violated.
+--------------
+ALTER TABLE CalibrationRecord
+  ADD CONSTRAINT chk_calibration_result CHECK (result IN ('Pass', 'Fail', 'Adjusted'))
+--------------
+
+Query OK, 2 rows affected (0.006 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE CalibrationRecord SET result = 'Passed' WHERE serialNo = 'THM-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 38: Check constraint 'chk_calibration_result' is violated.
+--------------
+-- sanity constraints & rejected statements
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+ALTER TABLE Budget
+  ADD CONSTRAINT chk_budget_granted CHECK (amountGranted >= 0)
+--------------
+
+Query OK, 4 rows affected (0.011 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Budget SET amountGranted = -1 WHERE budgetLine = 'BDG-CS' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 44: Check constraint 'chk_budget_granted' is violated.
+--------------
+ALTER TABLE Budget
+  ADD CONSTRAINT chk_budget_disbursed CHECK (amountDisbursed >= 0)
+--------------
+
+Query OK, 4 rows affected (0.018 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Budget SET amountDisbursed = -500 WHERE budgetLine = 'BDG-CS' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 48: Check constraint 'chk_budget_disbursed' is violated.
+--------------
+ALTER TABLE EquipmentUnit
+  ADD CONSTRAINT chk_equipunit_cost CHECK (purchaseCost >= 0)
+--------------
+
+Query OK, 7 rows affected (0.020 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE EquipmentUnit SET purchaseCost = -1 WHERE serialNo = 'MIC-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 52: Check constraint 'chk_equipunit_cost' is violated.
+--------------
+ALTER TABLE Maintenance
+  ADD CONSTRAINT chk_maintenance_cost CHECK (cost >= 0)
+--------------
+
+Query OK, 3 rows affected (0.010 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Maintenance SET cost = -10 WHERE serialNo = 'MIC-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 56: Check constraint 'chk_maintenance_cost' is violated.
+--------------
+ALTER TABLE Supplies
+  ADD CONSTRAINT chk_supplies_price CHECK (unitPrice >= 0)
+--------------
+
+Query OK, 9 rows affected (0.009 sec)
+Records: 9  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Supplies SET unitPrice = -1 WHERE suppId = 1 AND consId = 1 AND labId = 1 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 60: Check constraint 'chk_supplies_price' is violated.
+--------------
+ALTER TABLE Stocks
+  ADD CONSTRAINT chk_stocks_quantity CHECK (quantityOnHand >= 0)
+--------------
+
+Query OK, 7 rows affected (0.012 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Stocks SET quantityOnHand = -5 WHERE labId = 1 AND consId = 1 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 64: Check constraint 'chk_stocks_quantity' is violated.
+--------------
+ALTER TABLE Consumable
+  ADD CONSTRAINT chk_consumable_threshold CHECK (reorderThreshold >= 0)
+--------------
+
+Query OK, 4 rows affected (0.017 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Consumable SET reorderThreshold = -1 WHERE consId = 1 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 68: Check constraint 'chk_consumable_threshold' is violated.
+--------------
+ALTER TABLE Consumes
+  ADD CONSTRAINT chk_consumes_quantity CHECK (quantityUsed > 0)
+--------------
+
+Query OK, 4 rows affected (0.008 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE Consumes SET quantityUsed = 0 WHERE resId = 1 AND labId = 1 AND consId = 1 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 72: Check constraint 'chk_consumes_quantity' is violated.
+--------------
+-- temporal sanity & rejected statements
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- 18. [RE2] A reservation must end strictly after it starts
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+ALTER TABLE Reservation
+  ADD CONSTRAINT chk_reservation_interval CHECK (plannedEnd > plannedStart)
+--------------
+
+Query OK, 13 rows affected (0.018 sec)
+Records: 13  Duplicates: 0  Warnings: 0
+
+--------------
+-- Rejected (chk_reservation_interval):
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+UPDATE Reservation SET plannedEnd = plannedStart WHERE resId = 1 -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 81: Check constraint 'chk_reservation_interval' is violated.
+--------------
+-- 19. [MA2] A maintenance may not end before it starts
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+ALTER TABLE Maintenance
+  ADD CONSTRAINT chk_maintenance_interval CHECK (endTS >= startTS)
+--------------
+
+Query OK, 3 rows affected (0.012 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+-- Rejected (chk_maintenance_interval):
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+UPDATE Maintenance SET endTS = startTS - INTERVAL 1 HOUR WHERE serialNo = 'MIC-001' -- Rejected
+--------------
+
+ERROR 3819 (HY000) at line 87: Check constraint 'chk_maintenance_interval' is violated.
+--------------
+-- what a CHECK cannot express
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- A CHECK sees one row of one table, and MySQL refuses a subquery inside it. It therefore cannot express:
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- (1) rules that read other tables: administrative staff may not join projects or make reservations (PR2, RE1),
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- PI/Co-PI must be Academic (PR3), only certified and unexpired holders may reserve a unit (CE7), consumption
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- cannot exceed stock (CO6-CO7), Student and Employee are disjoint (PE2), faculty and administrative staff
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- report to the dean (PE5);
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- (2) rules that compare rows of the same table: at most one PI and one Co-PI per project (PR3), no two
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- overlapping approved reservations on one unit (EQ7);
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- (3) rules that must change other data: unit status follows maintenance (EQ3, MA2);
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- (4) "at least one" rules (PR2, PR3, LA3, PE6, RE1), since the first row cannot exist when the parent is created;
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- (5) rules that depend on the current date, because CHECK refuses non-deterministic functions. "The dean has no
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- supervisor" involves a single row, but supervisorPid has ON DELETE SET NULL, so MySQL refuses a CHECK on
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- it (error 3823). These go to the Part 4 triggers (operational, week 9, p.54)
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+-- or, for the "at least one" rules, to Part 6.
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+Bye
