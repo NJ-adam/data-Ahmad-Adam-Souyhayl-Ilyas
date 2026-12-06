@@ -1,0 +1,23 @@
+=== TASK 19 : Data files and index cost ===
+innodb_file_per_table = ON
+
+ReservationP files in information_schema.FILES (9 partitions = 9 .ibd files) :
+./rlms_perf/reservationp#p#p2025q1.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2025q2.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2025q3.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2025q4.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2026q1.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2026q2.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2026q3.ibd  (20 MB)
+./rlms_perf/reservationp#p#p2026q4.ibd  (20 MB)
+./rlms_perf/reservationp#p#pmax.ibd     (0 MB)
+
+rlms_perf/reservation: 236 MB (204 MB at Task 4 => indexes cost +32 MB)
+
+=== TASK 20 : General tablespace rlms_arch ===
+rlms_arch and archive 2025Q1 created in 10.2908 s.
+NAME       SPACE_TYPE
+rlms_arch  General
+
+ALTER TABLE ReservationP TABLESPACE rlms_arch;
+-> ERROR 1478 (HY000) at line 1: InnoDB : A partitioned table is not allowed in a shared tablespace.

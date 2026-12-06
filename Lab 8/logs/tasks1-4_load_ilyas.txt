@@ -1,0 +1,37 @@
+=== TASK 1 : SHOW INDEXES FROM Reservation; ===
+Table        Non_unique  Key_name     Seq_in_index  Column_name  Index_type
+reservation  0           PRIMARY      1             resId        BTREE
+reservation  1           madeByPid    1             madeByPid    BTREE
+reservation  1           projectCode  1             projectCode  BTREE
+reservation  1           approverPid  1             approverPid  BTREE
+
+=== TASK 2 : LOAD DATA times and integrity checks ===
+LOAD DATA LOCAL INFILE 'data/Person.csv'            -> 30000 rows affected (1.64 sec)
+LOAD DATA LOCAL INFILE 'data/Student.csv'           -> 24000 rows affected (0.63 sec)
+LOAD DATA LOCAL INFILE 'data/Advises.csv'           -> 24000 rows affected (0.24 sec)
+LOAD DATA LOCAL INFILE 'data/EquipmentUnit.csv'     -> 20000 rows affected (0.49 sec)
+LOAD DATA LOCAL INFILE 'data/Reservation.csv'       -> 1200000 rows affected (1 min 21.75 sec)
+LOAD DATA LOCAL INFILE 'data/Reserves.csv'          -> 1559936 rows affected (1 min 10.61 sec)
+LOAD DATA LOCAL INFILE 'data/Consumes.csv'          -> 400000 rows affected (16.80 sec)
+LOAD DATA LOCAL INFILE 'data/Maintenance.csv'       -> 60000 rows affected (4.09 sec)
+LOAD DATA LOCAL INFILE 'data/CalibrationRecord.csv' -> 40000 rows affected (1.59 sec)
+COMMIT                                              -> Query OK (0.89 sec)
+Total time load_rlms.sql                           -> 183.6419 s
+
++------------------+     +--------------------+
+| orphan_approvers |     | orphan_supervisors |
++------------------+     +--------------------+
+|                0 |     |                  0 |
++------------------+     +--------------------+
+
+=== TASK 3 : ReservationTest (3 cycles) ===
+Cycle 1: T_load=45.5079s | T_build=12.4318s | T_load+idx=103.9902s
+Cycle 2: T_load=45.5519s | T_build=12.5950s | T_load+idx=101.2458s
+Cycle 3: T_load=43.4824s | T_build=14.1711s | T_load+idx=102.5742s
+
+=== TASK 4 : Initial tablespace sizes ===
+NAME                    sizeMB
+rlms_perf/reservation   204
+rlms_perf/reserves      108
+rlms_perf/consumes      44
+rlms_perf/maintenance   20

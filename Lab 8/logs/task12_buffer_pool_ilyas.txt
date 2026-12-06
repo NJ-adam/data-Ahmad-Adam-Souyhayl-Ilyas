@@ -1,0 +1,10 @@
+=== TASK 12 : Buffer pool, W2 cold vs warm ===
+SELECT @@innodb_buffer_pool_size / 1048576 AS buffer_pool_MB; -> 128.0000 MB
+EXPLAIN W2 (with ix_cover) : type=range, key=ix_cover, rows=53936, Extra=Using where; Using index
+
+--- MySQL server restarted (empty buffer pool) ---
+ix_cover pages in memory BEFORE run 1 : 0
+W2 Run 1 (COLD) : 0.1706 s
+ix_cover pages in memory AFTER run 1  : 1190
+W2 Run 2 (WARM) : 0.0450 s
+W2 Run 3 (WARM) : 0.0424 s

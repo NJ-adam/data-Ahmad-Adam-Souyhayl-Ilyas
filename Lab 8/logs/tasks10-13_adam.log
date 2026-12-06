@@ -1,0 +1,734 @@
+--------------
+SET SESSION time_zone='+00:00'
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+SELECT '### BASELINE' AS step
+--------------
+
++--------------+
+| step         |
++--------------+
+| ### BASELINE |
++--------------+
+1 row in set (0.000 sec)
+
+--------------
+SELECT '### W2 baseline' AS step
+--------------
+
++-----------------+
+| step            |
++-----------------+
+| ### W2 baseline |
++-----------------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN FORMAT=TRADITIONAL SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----+-------------+-------------+------------+------+---------------+------+---------+------+---------+----------+-------------+
+| id | select_type | table       | partitions | type | possible_keys | key  | key_len | ref  | rows    | filtered | Extra       |
++----+-------------+-------------+------------+------+---------------+------+---------+------+---------+----------+-------------+
+|  1 | SIMPLE      | Reservation | NULL       | ALL  | NULL          | NULL | NULL    | NULL | 1193339 |     1.11 | Using where |
++----+-------------+-------------+------------+------+---------------+------+---------+------+---------+----------+-------------+
+1 row in set, 1 warning (0.007 sec)
+
+--------------
+EXPLAIN ANALYZE SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| -> Aggregate: count(0), avg(timestampdiff(HOUR,reservation.plannedStart,reservation.plannedEnd))  (cost=128299 rows=1) (actual time=361..361 rows=1 loops=1)
+    -> Filter: ((reservation.`status` = 'Completed') and (reservation.plannedStart >= TIMESTAMP'2026-09-01 00:00:00') and (reservation.plannedStart < TIMESTAMP'2026-10-01 00:00:00'))  (cost=125244 rows=13257) (actual time=1.67..358 rows=27181 loops=1)
+        -> Table scan on Reservation  (cost=125244 rows=1.19e+6) (actual time=1.65..270 rows=1.2e+6 loops=1)
+ |
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.362 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.254 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.254 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.254 sec)
+
+--------------
+SELECT '### W3 baseline' AS step
+--------------
+
++-----------------+
+| step            |
++-----------------+
+| ### W3 baseline |
++-----------------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN FORMAT=TRADITIONAL SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++----+-------------+-------+------------+--------+------------------+---------+---------+----------------------+---------+----------+----------------------------------------------+
+| id | select_type | table | partitions | type   | possible_keys    | key     | key_len | ref                  | rows    | filtered | Extra                                        |
++----+-------------+-------+------------+--------+------------------+---------+---------+----------------------+---------+----------+----------------------------------------------+
+|  1 | SIMPLE      | r     | NULL       | ALL    | PRIMARY          | NULL    | NULL    | NULL                 | 1193339 |     1.11 | Using where; Using temporary; Using filesort |
+|  1 | SIMPLE      | v     | NULL       | ref    | PRIMARY,serialNo | PRIMARY | 4       | rlms_perf.r.resId    |       1 |   100.00 | Using index                                  |
+|  1 | SIMPLE      | u     | NULL       | eq_ref | PRIMARY,labId    | PRIMARY | 402     | rlms_perf.v.serialNo |       1 |   100.00 | NULL                                         |
+|  1 | SIMPLE      | l     | NULL       | eq_ref | PRIMARY          | PRIMARY | 4       | rlms_perf.u.labId    |       1 |   100.00 | NULL                                         |
++----+-------------+-------+------------+--------+------------------+---------+---------+----------------------+---------+----------+----------------------------------------------+
+4 rows in set, 1 warning (0.002 sec)
+
+--------------
+SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++-------+--------------------+---------------+
+| labId | name               | nReservations |
++-------+--------------------+---------------+
+|    13 | Chemistry Lab 13   |           979 |
+|    20 | Robotics Lab 20    |           953 |
+|    32 | Agritech Lab 32    |           944 |
+|    15 | Computing Lab 15   |           933 |
+|    40 | Physics Lab 40     |           930 |
+|    38 | Physics Lab 38     |           927 |
+|    35 | Computing Lab 35   |           927 |
+|    12 | Biology Lab 12     |           924 |
+|    14 | Robotics Lab 14    |           919 |
+|     2 | Energy Lab 2       |           918 |
+|     4 | Energy Lab 4       |           911 |
+|     7 | Computing Lab 7    |           910 |
+|    11 | Materials Lab 11   |           909 |
+|    10 | Chemistry Lab 10   |           898 |
+|    28 | Materials Lab 28   |           894 |
+|    18 | Materials Lab 18   |           893 |
+|    26 | Physics Lab 26     |           892 |
+|    16 | Computing Lab 16   |           892 |
+|    29 | Physics Lab 29     |           881 |
+|     9 | Chemistry Lab 9    |           881 |
+|    19 | Computing Lab 19   |           880 |
+|     1 | Physics Laboratory |           877 |
+|    17 | Computing Lab 17   |           875 |
+|    31 | Materials Lab 31   |           875 |
+|    36 | Energy Lab 36      |           875 |
+|    23 | Energy Lab 23      |           873 |
+|    22 | Energy Lab 22      |           872 |
+|    30 | Biology Lab 30     |           871 |
+|     3 | Energy Lab 3       |           867 |
+|     8 | Chemistry Lab 8    |           845 |
+|     5 | Biology Lab 5      |           844 |
+|    37 | Chemistry Lab 37   |           838 |
+|    39 | Energy Lab 39      |           838 |
+|    34 | Chemistry Lab 34   |           835 |
+|    33 | Robotics Lab 33    |           834 |
+|    25 | Chemistry Lab 25   |           818 |
+|    27 | Materials Lab 27   |           815 |
+|     6 | Agritech Lab 6     |           810 |
+|    21 | Agritech Lab 21    |           797 |
+|    24 | Computing Lab 24   |           777 |
++-------+--------------------+---------------+
+40 rows in set (0.501 sec)
+
+--------------
+SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++-------+--------------------+---------------+
+| labId | name               | nReservations |
++-------+--------------------+---------------+
+|    13 | Chemistry Lab 13   |           979 |
+|    20 | Robotics Lab 20    |           953 |
+|    32 | Agritech Lab 32    |           944 |
+|    15 | Computing Lab 15   |           933 |
+|    40 | Physics Lab 40     |           930 |
+|    38 | Physics Lab 38     |           927 |
+|    35 | Computing Lab 35   |           927 |
+|    12 | Biology Lab 12     |           924 |
+|    14 | Robotics Lab 14    |           919 |
+|     2 | Energy Lab 2       |           918 |
+|     4 | Energy Lab 4       |           911 |
+|     7 | Computing Lab 7    |           910 |
+|    11 | Materials Lab 11   |           909 |
+|    10 | Chemistry Lab 10   |           898 |
+|    28 | Materials Lab 28   |           894 |
+|    18 | Materials Lab 18   |           893 |
+|    26 | Physics Lab 26     |           892 |
+|    16 | Computing Lab 16   |           892 |
+|    29 | Physics Lab 29     |           881 |
+|     9 | Chemistry Lab 9    |           881 |
+|    19 | Computing Lab 19   |           880 |
+|     1 | Physics Laboratory |           877 |
+|    17 | Computing Lab 17   |           875 |
+|    31 | Materials Lab 31   |           875 |
+|    36 | Energy Lab 36      |           875 |
+|    23 | Energy Lab 23      |           873 |
+|    22 | Energy Lab 22      |           872 |
+|    30 | Biology Lab 30     |           871 |
+|     3 | Energy Lab 3       |           867 |
+|     8 | Chemistry Lab 8    |           845 |
+|     5 | Biology Lab 5      |           844 |
+|    37 | Chemistry Lab 37   |           838 |
+|    39 | Energy Lab 39      |           838 |
+|    34 | Chemistry Lab 34   |           835 |
+|    33 | Robotics Lab 33    |           834 |
+|    25 | Chemistry Lab 25   |           818 |
+|    27 | Materials Lab 27   |           815 |
+|     6 | Agritech Lab 6     |           810 |
+|    21 | Agritech Lab 21    |           797 |
+|    24 | Computing Lab 24   |           777 |
++-------+--------------------+---------------+
+40 rows in set (0.413 sec)
+
+--------------
+SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++-------+--------------------+---------------+
+| labId | name               | nReservations |
++-------+--------------------+---------------+
+|    13 | Chemistry Lab 13   |           979 |
+|    20 | Robotics Lab 20    |           953 |
+|    32 | Agritech Lab 32    |           944 |
+|    15 | Computing Lab 15   |           933 |
+|    40 | Physics Lab 40     |           930 |
+|    38 | Physics Lab 38     |           927 |
+|    35 | Computing Lab 35   |           927 |
+|    12 | Biology Lab 12     |           924 |
+|    14 | Robotics Lab 14    |           919 |
+|     2 | Energy Lab 2       |           918 |
+|     4 | Energy Lab 4       |           911 |
+|     7 | Computing Lab 7    |           910 |
+|    11 | Materials Lab 11   |           909 |
+|    10 | Chemistry Lab 10   |           898 |
+|    28 | Materials Lab 28   |           894 |
+|    18 | Materials Lab 18   |           893 |
+|    26 | Physics Lab 26     |           892 |
+|    16 | Computing Lab 16   |           892 |
+|    29 | Physics Lab 29     |           881 |
+|     9 | Chemistry Lab 9    |           881 |
+|    19 | Computing Lab 19   |           880 |
+|     1 | Physics Laboratory |           877 |
+|    17 | Computing Lab 17   |           875 |
+|    31 | Materials Lab 31   |           875 |
+|    36 | Energy Lab 36      |           875 |
+|    23 | Energy Lab 23      |           873 |
+|    22 | Energy Lab 22      |           872 |
+|    30 | Biology Lab 30     |           871 |
+|     3 | Energy Lab 3       |           867 |
+|     8 | Chemistry Lab 8    |           845 |
+|     5 | Biology Lab 5      |           844 |
+|    37 | Chemistry Lab 37   |           838 |
+|    39 | Energy Lab 39      |           838 |
+|    34 | Chemistry Lab 34   |           835 |
+|    33 | Robotics Lab 33    |           834 |
+|    25 | Chemistry Lab 25   |           818 |
+|    27 | Materials Lab 27   |           815 |
+|     6 | Agritech Lab 6     |           810 |
+|    21 | Agritech Lab 21    |           797 |
+|    24 | Computing Lab 24   |           777 |
++-------+--------------------+---------------+
+40 rows in set (0.412 sec)
+
+--------------
+SELECT '### T10 ix_sp' AS step
+--------------
+
++---------------+
+| step          |
++---------------+
+| ### T10 ix_sp |
++---------------+
+1 row in set (0.000 sec)
+
+--------------
+CREATE INDEX ix_sp ON Reservation (status, plannedStart)
+--------------
+
+Query OK, 0 rows affected (1.214 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT '### W2 with ix_sp' AS step
+--------------
+
++-------------------+
+| step              |
++-------------------+
+| ### W2 with ix_sp |
++-------------------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN FORMAT=TRADITIONAL SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----+-------------+-------------+------------+-------+---------------+-------+---------+------+-------+----------+-----------------------+
+| id | select_type | table       | partitions | type  | possible_keys | key   | key_len | ref  | rows  | filtered | Extra                 |
++----+-------------+-------------+------------+-------+---------------+-------+---------+------+-------+----------+-----------------------+
+|  1 | SIMPLE      | Reservation | NULL       | range | ix_sp         | ix_sp | 86      | NULL | 50302 |   100.00 | Using index condition |
++----+-------------+-------------+------------+-------+---------------+-------+---------+------+-------+----------+-----------------------+
+1 row in set, 1 warning (0.000 sec)
+
+--------------
+EXPLAIN ANALYZE SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| -> Aggregate: count(0), avg(timestampdiff(HOUR,reservation.plannedStart,reservation.plannedEnd))  (cost=65836 rows=1) (actual time=75.8..75.8 rows=1 loops=1)
+    -> Index range scan on Reservation using ix_sp over (status = 'Completed' AND '2026-09-01 00:00:00' <= plannedStart < '2026-10-01 00:00:00'), with index condition: ((reservation.`status` = 'Completed') and (reservation.plannedStart >= TIMESTAMP'2026-09-01 00:00:00') and (reservation.plannedStart < TIMESTAMP'2026-10-01 00:00:00'))  (cost=54246 rows=50302) (actual time=0.52..73.7 rows=27181 loops=1)
+ |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.076 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.061 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.061 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.061 sec)
+
+--------------
+DROP INDEX ix_sp ON Reservation
+--------------
+
+Query OK, 0 rows affected (0.005 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT '### T10 ix_ps' AS step
+--------------
+
++---------------+
+| step          |
++---------------+
+| ### T10 ix_ps |
++---------------+
+1 row in set (0.000 sec)
+
+--------------
+CREATE INDEX ix_ps ON Reservation (plannedStart, status)
+--------------
+
+Query OK, 0 rows affected (0.945 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT '### W2 with ix_ps' AS step
+--------------
+
++-------------------+
+| step              |
++-------------------+
+| ### W2 with ix_ps |
++-------------------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN FORMAT=TRADITIONAL SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----+-------------+-------------+------------+-------+---------------+-------+---------+------+-------+----------+-----------------------+
+| id | select_type | table       | partitions | type  | possible_keys | key   | key_len | ref  | rows  | filtered | Extra                 |
++----+-------------+-------------+------------+-------+---------------+-------+---------+------+-------+----------+-----------------------+
+|  1 | SIMPLE      | Reservation | NULL       | range | ix_ps         | ix_ps | 86      | NULL | 90468 |    10.00 | Using index condition |
++----+-------------+-------------+------------+-------+---------------+-------+---------+------+-------+----------+-----------------------+
+1 row in set, 1 warning (0.000 sec)
+
+--------------
+EXPLAIN ANALYZE SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| -> Aggregate: count(0), avg(timestampdiff(HOUR,reservation.plannedStart,reservation.plannedEnd))  (cost=98861 rows=1) (actual time=61.8..61.8 rows=1 loops=1)
+    -> Index range scan on Reservation using ix_ps over ('2026-09-01 00:00:00' <= plannedStart <= '2026-10-01 00:00:00' AND 'Completed' <= status), with index condition: ((reservation.`status` = 'Completed') and (reservation.plannedStart >= TIMESTAMP'2026-09-01 00:00:00') and (reservation.plannedStart < TIMESTAMP'2026-10-01 00:00:00'))  (cost=78016 rows=90468) (actual time=0.315..59.6 rows=27181 loops=1)
+ |
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.062 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.042 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.042 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.043 sec)
+
+--------------
+DROP INDEX ix_ps ON Reservation
+--------------
+
+Query OK, 0 rows affected (0.005 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT '### T11' AS step
+--------------
+
++---------+
+| step    |
++---------+
+| ### T11 |
++---------+
+1 row in set (0.000 sec)
+
+--------------
+CREATE INDEX ix_cover ON Reservation (status, plannedStart, plannedEnd)
+--------------
+
+Query OK, 0 rows affected (1.233 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT '### W2 with ix_cover' AS step
+--------------
+
++----------------------+
+| step                 |
++----------------------+
+| ### W2 with ix_cover |
++----------------------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN FORMAT=TRADITIONAL SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----+-------------+-------------+------------+-------+---------------+----------+---------+------+-------+----------+--------------------------+
+| id | select_type | table       | partitions | type  | possible_keys | key      | key_len | ref  | rows  | filtered | Extra                    |
++----+-------------+-------------+------------+-------+---------------+----------+---------+------+-------+----------+--------------------------+
+|  1 | SIMPLE      | Reservation | NULL       | range | ix_cover      | ix_cover | 86      | NULL | 53450 |   100.00 | Using where; Using index |
++----+-------------+-------------+------------+-------+---------------+----------+---------+------+-------+----------+--------------------------+
+1 row in set, 1 warning (0.000 sec)
+
+--------------
+EXPLAIN ANALYZE SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| -> Aggregate: count(0), avg(timestampdiff(HOUR,reservation.plannedStart,reservation.plannedEnd))  (cost=23500 rows=1) (actual time=10.5..10.5 rows=1 loops=1)
+    -> Filter: ((reservation.`status` = 'Completed') and (reservation.plannedStart >= TIMESTAMP'2026-09-01 00:00:00') and (reservation.plannedStart < TIMESTAMP'2026-10-01 00:00:00'))  (cost=11184 rows=53450) (actual time=0.0253..8.67 rows=27181 loops=1)
+        -> Covering index range scan on Reservation using ix_cover over (status = 'Completed' AND '2026-09-01 00:00:00' <= plannedStart < '2026-10-01 00:00:00')  (cost=11184 rows=53450) (actual time=0.0242..4.96 rows=27181 loops=1)
+ |
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.011 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.010 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.010 sec)
+
+--------------
+SELECT COUNT(*) AS nCompleted, AVG(TIMESTAMPDIFF(HOUR, plannedStart, plannedEnd)) AS avgHours FROM Reservation WHERE status = 'Completed' AND plannedStart >= '2026-09-01' AND plannedStart < '2026-10-01'
+--------------
+
++------------+----------+
+| nCompleted | avgHours |
++------------+----------+
+|      27181 |  36.3916 |
++------------+----------+
+1 row in set (0.010 sec)
+
+--------------
+SELECT '### W3 with ix_cover' AS step
+--------------
+
++----------------------+
+| step                 |
++----------------------+
+| ### W3 with ix_cover |
++----------------------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN FORMAT=TRADITIONAL SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++----+-------------+-------+------------+--------+------------------+----------+---------+----------------------+-------+----------+-----------------------------------------------------------+
+| id | select_type | table | partitions | type   | possible_keys    | key      | key_len | ref                  | rows  | filtered | Extra                                                     |
++----+-------------+-------+------------+--------+------------------+----------+---------+----------------------+-------+----------+-----------------------------------------------------------+
+|  1 | SIMPLE      | r     | NULL       | range  | PRIMARY,ix_cover | ix_cover | 86      | NULL                 | 53450 |   100.00 | Using where; Using index; Using temporary; Using filesort |
+|  1 | SIMPLE      | v     | NULL       | ref    | PRIMARY,serialNo | PRIMARY  | 4       | rlms_perf.r.resId    |     1 |   100.00 | Using index                                               |
+|  1 | SIMPLE      | u     | NULL       | eq_ref | PRIMARY,labId    | PRIMARY  | 402     | rlms_perf.v.serialNo |     1 |   100.00 | NULL                                                      |
+|  1 | SIMPLE      | l     | NULL       | eq_ref | PRIMARY          | PRIMARY  | 4       | rlms_perf.u.labId    |     1 |   100.00 | NULL                                                      |
++----+-------------+-------+------------+--------+------------------+----------+---------+----------------------+-------+----------+-----------------------------------------------------------+
+4 rows in set, 1 warning (0.000 sec)
+
+--------------
+EXPLAIN ANALYZE SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| -> Sort: nReservations DESC  (actual time=170..170 rows=40 loops=1)
+    -> Stream results  (actual time=163..170 rows=40 loops=1)
+        -> Group aggregate: count(distinct reservation.resId)  (actual time=163..170 rows=40 loops=1)
+            -> Sort: l.labId, l.`name`  (actual time=163..164 rows=35453 loops=1)
+                -> Stream results  (cost=224688 rows=68975) (actual time=0.0823..151 rows=35453 loops=1)
+                    -> Nested loop inner join  (cost=224688 rows=68975) (actual time=0.0815..147 rows=35453 loops=1)
+                        -> Nested loop inner join  (cost=148815 rows=68975) (actual time=0.067..128 rows=35453 loops=1)
+                            -> Nested loop inner join  (cost=72943 rows=68975) (actual time=0.0519..74.5 rows=35453 loops=1)
+                                -> Filter: ((r.`status` = 'Completed') and (r.plannedStart >= TIMESTAMP'2026-09-01 00:00:00') and (r.plannedStart < TIMESTAMP'2026-10-01 00:00:00'))  (cost=11184 rows=53450) (actual time=0.025..10.2 rows=27181 loops=1)
+                                    -> Covering index range scan on r using ix_cover over (status = 'Completed' AND '2026-09-01 00:00:00' <= plannedStart < '2026-10-01 00:00:00')  (cost=11184 rows=53450) (actual time=0.024..5.93 rows=27181 loops=1)
+                                -> Covering index lookup on v using PRIMARY (resId = r.resId)  (cost=1.03 rows=1.29) (actual time=0.00207..0.00227 rows=1.3 loops=27181)
+                            -> Single-row index lookup on u using PRIMARY (serialNo = v.serialNo)  (cost=1 rows=1) (actual time=0.00142..0.00144 rows=1 loops=35453)
+                        -> Single-row index lookup on l using PRIMARY (labId = u.labId)  (cost=1 rows=1) (actual time=426e-6..443e-6 rows=1 loops=35453)
+ |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.170 sec)
+
+--------------
+SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++-------+--------------------+---------------+
+| labId | name               | nReservations |
++-------+--------------------+---------------+
+|    13 | Chemistry Lab 13   |           979 |
+|    20 | Robotics Lab 20    |           953 |
+|    32 | Agritech Lab 32    |           944 |
+|    15 | Computing Lab 15   |           933 |
+|    40 | Physics Lab 40     |           930 |
+|    38 | Physics Lab 38     |           927 |
+|    35 | Computing Lab 35   |           927 |
+|    12 | Biology Lab 12     |           924 |
+|    14 | Robotics Lab 14    |           919 |
+|     2 | Energy Lab 2       |           918 |
+|     4 | Energy Lab 4       |           911 |
+|     7 | Computing Lab 7    |           910 |
+|    11 | Materials Lab 11   |           909 |
+|    10 | Chemistry Lab 10   |           898 |
+|    28 | Materials Lab 28   |           894 |
+|    18 | Materials Lab 18   |           893 |
+|    26 | Physics Lab 26     |           892 |
+|    16 | Computing Lab 16   |           892 |
+|    29 | Physics Lab 29     |           881 |
+|     9 | Chemistry Lab 9    |           881 |
+|    19 | Computing Lab 19   |           880 |
+|     1 | Physics Laboratory |           877 |
+|    17 | Computing Lab 17   |           875 |
+|    31 | Materials Lab 31   |           875 |
+|    36 | Energy Lab 36      |           875 |
+|    23 | Energy Lab 23      |           873 |
+|    22 | Energy Lab 22      |           872 |
+|    30 | Biology Lab 30     |           871 |
+|     3 | Energy Lab 3       |           867 |
+|     8 | Chemistry Lab 8    |           845 |
+|     5 | Biology Lab 5      |           844 |
+|    37 | Chemistry Lab 37   |           838 |
+|    39 | Energy Lab 39      |           838 |
+|    34 | Chemistry Lab 34   |           835 |
+|    33 | Robotics Lab 33    |           834 |
+|    25 | Chemistry Lab 25   |           818 |
+|    27 | Materials Lab 27   |           815 |
+|     6 | Agritech Lab 6     |           810 |
+|    21 | Agritech Lab 21    |           797 |
+|    24 | Computing Lab 24   |           777 |
++-------+--------------------+---------------+
+40 rows in set (0.136 sec)
+
+--------------
+SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++-------+--------------------+---------------+
+| labId | name               | nReservations |
++-------+--------------------+---------------+
+|    13 | Chemistry Lab 13   |           979 |
+|    20 | Robotics Lab 20    |           953 |
+|    32 | Agritech Lab 32    |           944 |
+|    15 | Computing Lab 15   |           933 |
+|    40 | Physics Lab 40     |           930 |
+|    38 | Physics Lab 38     |           927 |
+|    35 | Computing Lab 35   |           927 |
+|    12 | Biology Lab 12     |           924 |
+|    14 | Robotics Lab 14    |           919 |
+|     2 | Energy Lab 2       |           918 |
+|     4 | Energy Lab 4       |           911 |
+|     7 | Computing Lab 7    |           910 |
+|    11 | Materials Lab 11   |           909 |
+|    10 | Chemistry Lab 10   |           898 |
+|    28 | Materials Lab 28   |           894 |
+|    18 | Materials Lab 18   |           893 |
+|    26 | Physics Lab 26     |           892 |
+|    16 | Computing Lab 16   |           892 |
+|    29 | Physics Lab 29     |           881 |
+|     9 | Chemistry Lab 9    |           881 |
+|    19 | Computing Lab 19   |           880 |
+|     1 | Physics Laboratory |           877 |
+|    17 | Computing Lab 17   |           875 |
+|    31 | Materials Lab 31   |           875 |
+|    36 | Energy Lab 36      |           875 |
+|    23 | Energy Lab 23      |           873 |
+|    22 | Energy Lab 22      |           872 |
+|    30 | Biology Lab 30     |           871 |
+|     3 | Energy Lab 3       |           867 |
+|     8 | Chemistry Lab 8    |           845 |
+|     5 | Biology Lab 5      |           844 |
+|    37 | Chemistry Lab 37   |           838 |
+|    39 | Energy Lab 39      |           838 |
+|    34 | Chemistry Lab 34   |           835 |
+|    33 | Robotics Lab 33    |           834 |
+|    25 | Chemistry Lab 25   |           818 |
+|    27 | Materials Lab 27   |           815 |
+|     6 | Agritech Lab 6     |           810 |
+|    21 | Agritech Lab 21    |           797 |
+|    24 | Computing Lab 24   |           777 |
++-------+--------------------+---------------+
+40 rows in set (0.132 sec)
+
+--------------
+SELECT l.labId, l.name, COUNT(DISTINCT r.resId) AS nReservations FROM Reservation r JOIN Reserves v ON v.resId = r.resId JOIN EquipmentUnit u ON u.serialNo = v.serialNo JOIN Laboratory l ON l.labId = u.labId WHERE r.status = 'Completed' AND r.plannedStart >= '2026-09-01' AND r.plannedStart < '2026-10-01' GROUP BY l.labId, l.name ORDER BY nReservations DESC
+--------------
+
++-------+--------------------+---------------+
+| labId | name               | nReservations |
++-------+--------------------+---------------+
+|    13 | Chemistry Lab 13   |           979 |
+|    20 | Robotics Lab 20    |           953 |
+|    32 | Agritech Lab 32    |           944 |
+|    15 | Computing Lab 15   |           933 |
+|    40 | Physics Lab 40     |           930 |
+|    38 | Physics Lab 38     |           927 |
+|    35 | Computing Lab 35   |           927 |
+|    12 | Biology Lab 12     |           924 |
+|    14 | Robotics Lab 14    |           919 |
+|     2 | Energy Lab 2       |           918 |
+|     4 | Energy Lab 4       |           911 |
+|     7 | Computing Lab 7    |           910 |
+|    11 | Materials Lab 11   |           909 |
+|    10 | Chemistry Lab 10   |           898 |
+|    28 | Materials Lab 28   |           894 |
+|    18 | Materials Lab 18   |           893 |
+|    26 | Physics Lab 26     |           892 |
+|    16 | Computing Lab 16   |           892 |
+|    29 | Physics Lab 29     |           881 |
+|     9 | Chemistry Lab 9    |           881 |
+|    19 | Computing Lab 19   |           880 |
+|     1 | Physics Laboratory |           877 |
+|    17 | Computing Lab 17   |           875 |
+|    31 | Materials Lab 31   |           875 |
+|    36 | Energy Lab 36      |           875 |
+|    23 | Energy Lab 23      |           873 |
+|    22 | Energy Lab 22      |           872 |
+|    30 | Biology Lab 30     |           871 |
+|     3 | Energy Lab 3       |           867 |
+|     8 | Chemistry Lab 8    |           845 |
+|     5 | Biology Lab 5      |           844 |
+|    37 | Chemistry Lab 37   |           838 |
+|    39 | Energy Lab 39      |           838 |
+|    34 | Chemistry Lab 34   |           835 |
+|    33 | Robotics Lab 33    |           834 |
+|    25 | Chemistry Lab 25   |           818 |
+|    27 | Materials Lab 27   |           815 |
+|     6 | Agritech Lab 6     |           810 |
+|    21 | Agritech Lab 21    |           797 |
+|    24 | Computing Lab 24   |           777 |
++-------+--------------------+---------------+
+40 rows in set (0.138 sec)
+
+Bye

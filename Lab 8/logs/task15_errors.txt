@@ -1,0 +1,17 @@
+Lab 8 Task 15 | MySQL Workbench Action Output
+Database: rlms_perf
+MySQL: 8.0.46
+
+15(a) | CREATE TABLE ReservationP with PRIMARY KEY (resId)
+Error Code: 1503. A PRIMARY KEY must include all columns in the table's partitioning function (prefixed columns are not considered).
+
+15(b) | CREATE TABLE ReservationP with PRIMARY KEY (resId, plannedStart) and the three Reservation foreign keys
+Error Code: 1506. Foreign keys are not yet supported in conjunction with partitioning
+
+15(c) | CREATE TABLE ReservationP with PRIMARY KEY (resId, plannedStart)
+0 row(s) affected
+Duration: 0.125 sec
+
+First copy attempt | INSERT INTO ReservationP SELECT * FROM Reservation
+Error Code: 2013. Lost connection to MySQL server during query
+Workbench duration: 30.000 sec (client timeout)

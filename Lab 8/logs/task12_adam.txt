@@ -1,0 +1,30 @@
+=== TASK 12 (Adam's machine, re-check after server restart) ===
+SELECT COUNT(*) AS pages FROM information_schema.INNODB_BUFFER_PAGE WHERE INDEX_NAME='ix_cover'
+| pages |
+|     0 |
+1 row in set (0.024 sec)
+|      27235 |  36.3532 |
+1 row in set (0.025 sec)
+SELECT COUNT(*) AS pages FROM information_schema.INNODB_BUFFER_PAGE WHERE INDEX_NAME='ix_cover'
+| pages |
+|    49 |
+1 row in set (0.010 sec)
+|      27235 |  36.3532 |
+1 row in set (0.018 sec)
+|      27235 |  36.3532 |
+1 row in set (0.018 sec)
+SELECT COUNT(*) AS pages FROM information_schema.INNODB_BUFFER_PAGE WHERE INDEX_NAME='ix_cover'
+| pages |
+|    49 |
+1 row in set (0.009 sec)
+
+Index sizes (table_name must be lowercase 'reservation' on macOS):
++-------------+--------+
+| index_name  | sizeMB |
++-------------+--------+
+| PRIMARY     |     98 |
+| approverPid |     29 |
+| ix_cover    |     37 |
+| madeByPid   |     27 |
+| projectCode |     40 |
++-------------+--------+
