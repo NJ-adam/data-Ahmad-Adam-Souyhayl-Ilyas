@@ -1,0 +1,65 @@
+mysql> SELECT @@autocommit, @@transaction_isolation;
++--------------+-------------------------+
+| @@autocommit | @@transaction_isolation |
++--------------+-------------------------+
+|            1 | REPEATABLE-READ         |
++--------------+-------------------------+
+1 row in set (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> UPDATE Stocks SET quantityOnHand=quantityOnHand-5 WHERE labId=1 AND consId=1;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT quantityOnHand FROM Stocks WHERE labId=1 AND consId=1;
++----------------+
+| quantityOnHand |
++----------------+
+|         165.00 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> COMMIT;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> UPDATE Stocks SET quantityOnHand=quantityOnHand+5 WHERE labId=1 AND consId=1;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT quantityOnHand FROM Stocks WHERE labId=1 AND consId=1;
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> SELECT resId, status FROM Reservation WHERE resId=707 FOR UPDATE;
++-------+---------+
+| resId | status  |
++-------+---------+
+|   707 | Pending |
++-------+---------+
+1 row in set (0.00 sec)
+
+mysql> UPDATE Reservation SET status='Approved', approverPid=3 WHERE resId=707;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> COMMIT;
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> SELECT resId, status, approverPid FROM Reservation WHERE resId=707;
++-------+----------+-------------+
+| resId | status   | approverPid |
++-------+----------+-------------+
+|   707 | Approved |           3 |
++-------+----------+-------------+
+1 row in set (0.00 sec)
+
+mysql> notee

@@ -1,0 +1,130 @@
+mysql> SELECT @@autocommit, @@transaction_isolation;
++--------------+-------------------------+
+| @@autocommit | @@transaction_isolation |
++--------------+-------------------------+
+|            1 | REPEATABLE-READ         |
++--------------+-------------------------+
+1 row in set (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> INSERT INTO Reservation (resId, submissionTS, plannedStart, plannedEnd, purpose, status, madeByPid, projectCode, approverPid)
+    -> VALUES (707, CURRENT_TIMESTAMP, '2026-12-21 09:00:00', '2026-12-23 18:00:00', 'Benchmark runs', 'Pending', 9, 'PRJ-OPT', NULL);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> INSERT INTO Reserves (resId, serialNo) VALUES (707,'MIC-001');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> INSERT INTO Reserves (resId, serialNo) VALUES (707,'U99');
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`lab9_ahmad`.`reserves`, CONSTRAINT `reserves_ibfk_2` FOREIGN KEY (`serialNo`) REFERENCES `equipmentunit` (`serialNo`) ON DELETE RESTRICT ON UPDATE CASCADE)
+mysql> SELECT COUNT(*) FROM Reservation WHERE resId=707;
++----------+
+| COUNT(*) |
++----------+
+|        1 |
++----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT COUNT(*) FROM Reserves WHERE resId=707;
++----------+
+| COUNT(*) |
++----------+
+|        1 |
++----------+
+1 row in set (0.00 sec)
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> SELECT COUNT(*) FROM Reservation WHERE resId=707;
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT COUNT(*) FROM Reserves WHERE resId=707;
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> INSERT INTO Reservation (resId, submissionTS, plannedStart, plannedEnd, purpose, status, madeByPid, projectCode, approverPid)
+    -> VALUES (707, CURRENT_TIMESTAMP, '2026-12-21 09:00:00', '2026-12-23 18:00:00', 'Benchmark runs', 'Pending', 9, 'PRJ-OPT', NULL);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> INSERT INTO Reserves (resId, serialNo) VALUES (707,'MIC-001');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> INSERT INTO Reserves (resId, serialNo) VALUES (707,'THM-001');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> COMMIT;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> SELECT * FROM Reservation WHERE resId=707;
++-------+---------------------+---------------------+---------------------+----------------+---------+-----------+-------------+-------------+
+| resId | submissionTS        | plannedStart        | plannedEnd          | purpose        | status  | madeByPid | projectCode | approverPid |
++-------+---------------------+---------------------+---------------------+----------------+---------+-----------+-------------+-------------+
+|   707 | 2026-12-18 17:50:10 | 2026-12-21 09:00:00 | 2026-12-23 18:00:00 | Benchmark runs | Pending |         9 | PRJ-OPT     |        NULL |
++-------+---------------------+---------------------+---------------------+----------------+---------+-----------+-------------+-------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT * FROM Reserves WHERE resId=707;
++-------+----------+
+| resId | serialNo |
++-------+----------+
+|   707 | MIC-001  |
+|   707 | THM-001  |
++-------+----------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT quantityOnHand FROM Stocks WHERE labId=1 AND consId=1;
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> INSERT INTO Consumes (resId, labId, consId, quantityUsed) VALUES (701,1,1,5.00);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> SELECT quantityOnHand FROM Stocks WHERE labId=1 AND consId=1;
++----------------+
+| quantityOnHand |
++----------------+
+|         165.00 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> SELECT quantityOnHand FROM Stocks WHERE labId=1 AND consId=1;
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT COUNT(*) FROM Consumes WHERE resId=701 AND labId=1 AND consId=1;
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+mysql> notee

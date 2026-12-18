@@ -1,0 +1,54 @@
+--------------
+SELECT CONNECTION_ID() AS session_B
+--------------
+
++-----------+
+| session_B |
++-----------+
+|        20 |
++-----------+
+1 row in set (0.000 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+UPDATE Stocks SET quantityOnHand = quantityOnHand - 1 WHERE labId = 1 AND consId = 2
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+DO SLEEP(4)
+--------------
+
+Query OK, 0 rows affected (4.005 sec)
+
+--------------
+UPDATE Stocks SET quantityOnHand = quantityOnHand - 1 WHERE labId = 1 AND consId = 1
+--------------
+
+ERROR 1213 (40001) at line 5: Deadlock found when trying to get lock; try restarting transaction
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT labId, consId, quantityOnHand FROM Stocks WHERE labId = 1 AND consId IN (1, 2)
+--------------
+
++-------+--------+----------------+
+| labId | consId | quantityOnHand |
++-------+--------+----------------+
+|     1 |      1 |         190.00 |
+|     1 |      2 |          80.00 |
++-------+--------+----------------+
+2 rows in set (0.000 sec)
+
+Bye
